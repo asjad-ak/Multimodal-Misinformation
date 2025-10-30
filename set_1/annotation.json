@@ -1,0 +1,15 @@
+[
+  {
+  "id": 6,
+  "media_type": "Video",
+  "category": "Wildlife",
+  "real_claim": "An AI-generated video showing an intoxicated man petting a tiger in the middle of a road and remaining unharmed is falsely shared as CCTV footage from Madhya Pradesh's Pench area.",
+  "fake_claim": "CCTV footage of a drunk man named Raju Patel petting a real Bengal tiger in Pench, Madhya Pradesh.",
+  "manipulation_type": "AI-Generated Video (Deepfake)",
+  "explanation": "The video was created using AI and not real CCTV footage. Boom Live confirmed this through AI detection tools.",
+  "fact_check_source": "Boom Live",
+  "fact_check_link": "https://www.boomlive.in/fact-check/drunk-man-raju-patel-pet-bengal-tiger-pench-madhya-pradesh-viral-video-ai-generated-fake-fact-check-29868",
+  "verdict": "False"
+}
+
+]
