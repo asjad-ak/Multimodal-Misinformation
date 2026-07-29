@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Modal Misinformation Detection Framework</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- FontAwesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <style>
+    body { background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1e293b; }
+    .hero-header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: white; padding: 2.5rem 0; border-bottom: 4px solid #3b82f6; }
+    .card { border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); transition: transform 0.2s ease; }
+    .card:hover { transform: translateY(-2px); }
+    .btn-primary { background-color: #2563eb; border: none; padding: 0.65rem 1.5rem; font-weight: 600; border-radius: 8px; }
+    .btn-primary:hover { background-color: #1d4ed8; }
+    .progress { height: 24px; border-radius: 12px; }
+    .badge-confidence { font-size: 1.1rem; padding: 0.5em 0.8em; }
+    .attention-bar { height: 18px; border-radius: 9px; transition: width 0.6s ease; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="hero-header text-center mb-5">
+    <div class="container">
+      <h1 class="fw-bold mb-2"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Multi-Modal Misinformation Detection</h1>
+      <p class="lead text-light opacity-75 mb-0">Stage 3 Scaled Dot-Product Cross-Modal Attention Framework (Text + Image + Video + Audio)</p>
+    </div>
+  </div>
+
+  <div class="container mb-5">
+    <div class="row g-4">
+      
+      <!-- Input Panel -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header bg-white fw-bold py-3 fs-5 border-bottom">
+            <i class="fa-solid fa-cloud-arrow-up text-primary me-2"></i>Media Inputs
+          </div>
+          <div class="card-body">
+            <form id="predictionForm" enctype="multipart/form-data">
+              <!-- Text Input -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold"><i class="fa-solid fa-font text-secondary me-1"></i> Text Headline / Claim</label>
+                <textarea class="form-control" id="textInput" name="text" rows="3" placeholder="Enter headline text or news claim to evaluate..."></textarea>
+              </div>
+
+              <!-- Image Input -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold"><i class="fa-solid fa-image text-success me-1"></i> Image File (.jpg, .png)</label>
+                <input class="form-control" type="file" id="imageInput" name="image" accept="image/*" />
+              </div>
+
+              <!-- Video Input -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold"><i class="fa-solid fa-video text-danger me-1"></i> Video File (.mp4)</label>
+                <input class="form-control" type="file" id="videoInput" name="video" accept="video/*" />
+              </div>
+
+              <!-- Audio Input -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold"><i class="fa-solid fa-file-audio text-warning me-1"></i> Audio File (.wav)</label>
+                <input class="form-control" type="file" id="audioInput" name="audio" accept="audio/*" />
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 shadow-sm" id="submitBtn">
+                <i class="fa-solid fa-wand-magic-sparkles me-2"></i>Analyze Multi-Modal Media
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Panel -->
+      <div class="col-lg-6">
+        <div class="card h-100">
+          <div class="card-header bg-white fw-bold py-3 fs-5 border-bottom">
+            <i class="fa-solid fa-chart-pie text-info me-2"></i>Detection Results & Explainability
+          </div>
+          <div class="card-body d-flex flex-column justify-content-center" id="resultContainer">
+            
+            <div class="text-center text-muted py-5" id="placeholderState">
+              <i class="fa-solid fa-diagram-project fa-3x mb-3 opacity-50"></i>
+              <p>Upload media inputs and click <strong>Analyze Multi-Modal Media</strong> to view predictions, attention weights, and category classification.</p>
+            </div>
+
+            <!-- Active Results View -->
+            <div id="resultsContent" class="d-none">
+              
+              <!-- Classification Badge -->
+              <div class="p-3 rounded-3 text-center mb-4" id="predictionBanner">
+                <h3 class="mb-1 fw-bold" id="predText">Fake / Misinformation</h3>
+                <span class="badge bg-light text-dark badge-confidence me-2" id="confBadge">Confidence: 94.2%</span>
+                <span class="badge bg-secondary badge-confidence" id="categoryBadge">Category: AI Generated</span>
+              </div>
+
+              <!-- Inference Latency -->
+              <div class="d-flex justify-content-between align-items-center mb-3 text-muted small">
+                <span><i class="fa-solid fa-stopwatch me-1"></i>Inference Latency:</span>
+                <strong id="latencyVal">42.5 ms</strong>
+              </div>
+
+              <!-- Probability Bar -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold mb-1">Probability Distribution</label>
+                <div class="progress">
+                  <div class="progress-bar bg-success" role="progressbar" id="realProgressBar" style="width: 20%">Real</div>
+                  <div class="progress-bar bg-danger" role="progressbar" id="fakeProgressBar" style="width: 80%">Fake</div>
+                </div>
+              </div>
+
+              <!-- Attention Heatmap breakdown -->
+              <div>
+                <label class="form-label fw-semibold mb-2"><i class="fa-solid fa-fire text-danger me-1"></i>Cross-Modal Attention Heatmap</label>
+                
+                <div class="mb-2">
+                  <div class="d-flex justify-content-between small"><span>Text Modality</span><span id="textAttnVal">40%</span></div>
+                  <div class="progress"><div class="progress-bar bg-primary" id="textAttnBar" style="width: 40%"></div></div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="d-flex justify-content-between small"><span>Image Modality</span><span id="imageAttnVal">30%</span></div>
+                  <div class="progress"><div class="progress-bar bg-success" id="imageAttnBar" style="width: 30%"></div></div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="d-flex justify-content-between small"><span>Video Modality</span><span id="videoAttnVal">20%</span></div>
+                  <div class="progress"><div class="progress-bar bg-danger" id="videoAttnBar" style="width: 20%"></div></div>
+                </div>
+
+                <div class="mb-2">
+                  <div class="d-flex justify-content-between small"><span>Audio Modality</span><span id="audioAttnVal">10%</span></div>
+                  <div class="progress"><div class="progress-bar bg-warning" id="audioAttnBar" style="width: 10%"></div></div>
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Analyzing Media...';
+
+      const formData = new FormData(this);
+
+      try {
+        const response = await fetch('/api/predict', { method: 'POST', body: formData });
+        const data = await response.json();
+
+        document.getElementById('placeholderState').classList.add('d-none');
+        document.getElementById('resultsContent').classList.remove('d-none');
+
+        // Banner
+        const isFake = data.prediction.includes("Fake");
+        const banner = document.getElementById('predictionBanner');
+        banner.className = `p-3 rounded-3 text-center mb-4 ${isFake ? 'bg-danger text-white' : 'bg-success text-white'}`;
+        document.getElementById('predText').innerText = data.prediction;
+        document.getElementById('confBadge').innerText = `Confidence: ${data.confidence.toFixed(1)}%`;
+        document.getElementById('categoryBadge').innerText = `Category: ${data.category}`;
+        document.getElementById('latencyVal').innerText = `${data.inference_time_ms.toFixed(1)} ms`;
+
+        // Probs
+        const realPct = (data.probabilities.Real * 100).toFixed(0);
+        const fakePct = (data.probabilities.Fake * 100).toFixed(0);
+        document.getElementById('realProgressBar').style.width = `${realPct}%`;
+        document.getElementById('realProgressBar').innerText = `Real (${realPct}%)`;
+        document.getElementById('fakeProgressBar').style.width = `${fakePct}%`;
+        document.getElementById('fakeProgressBar').innerText = `Fake (${fakePct}%)`;
+
+        // Attention
+        const att = data.attention_weights;
+        document.getElementById('textAttnVal').innerText = `${(att.Text * 100).toFixed(1)}%`;
+        document.getElementById('textAttnBar').style.width = `${att.Text * 100}%`;
+
+        document.getElementById('imageAttnVal').innerText = `${(att.Image * 100).toFixed(1)}%`;
+        document.getElementById('imageAttnBar').style.width = `${att.Image * 100}%`;
+
+        document.getElementById('videoAttnVal').innerText = `${(att.Video * 100).toFixed(1)}%`;
+        document.getElementById('videoAttnBar').style.width = `${att.Video * 100}%`;
+
+        document.getElementById('audioAttnVal').innerText = `${(att.Audio * 100).toFixed(1)}%`;
+        document.getElementById('audioAttnBar').style.width = `${att.Audio * 100}%`;
+
+      } catch (err) {
+        alert("Error running inference: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles me-2"></i>Analyze Multi-Modal Media';
+      }
+    });
+  </script>
+</body>
+</html>

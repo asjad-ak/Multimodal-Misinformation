@@ -1,0 +1,25 @@
+# Model Architecture Configuration
+
+stage1_text:
+  bert_model_name: "bert-base-uncased"
+  dropout: 0.2
+  num_labels: 2
+
+stage2_clip:
+  clip_model_name: "ViT-B/32"
+  clip_pretrained: "openai"
+  embedding_dim: 512
+  mlp_hidden_dims: [512, 256, 128]
+  dropout: 0.3
+
+stage3_multimodal:
+  fusion_dim: 512
+  num_attention_heads: 8
+  attention_dropout: 0.1
+  text_dim: 768
+  image_dim: 512
+  video_dim: 512
+  audio_dim: 128
+  classifier_hidden_dims: [512, 256]
+  num_binary_classes: 2
+  num_multiclass_classes: 6

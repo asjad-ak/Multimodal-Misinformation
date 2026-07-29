@@ -1,0 +1,41 @@
+# Pipeline & Training Configuration
+
+project_name: "Multi-Modal Misinformation Dataset Framework"
+experiment_name: "stage3_cross_modal_attention"
+seed: 42
+
+data:
+  dataset_dir: "dataset"
+  train_csv: "dataset/train.csv"
+  val_csv: "dataset/val.csv"
+  test_csv: "dataset/test.csv"
+  max_text_length: 128
+  image_size: 224
+  video_num_frames: 16
+  audio_sr: 22050
+  audio_duration: 5.0
+  n_mfcc: 40
+
+training:
+  batch_size: 16
+  epochs: 15
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  warmup_steps: 100
+  early_stopping_patience: 3
+  use_mixed_precision: true
+  checkpoint_dir: "saved_models"
+  log_dir: "results/logs"
+  device: "cuda"  # auto-fallback to cpu if unavailable
+
+categories:
+  binary:
+    0: "Real"
+    1: "Fake"
+  multiclass:
+    0: "Real Media"
+    1: "False Speech"
+    2: "AI Generated"
+    3: "Propaganda"
+    4: "Manipulated Media"
+    5: "Misleading Context"
