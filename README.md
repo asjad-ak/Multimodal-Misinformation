@@ -87,8 +87,6 @@ multimodal-misinformation/
 ├── configs/                  # Model and training hyperparameters
 │   ├── config.yaml           # Primary pipeline settings
 │   └── model_config.yaml     # Encoder dimension & architecture specs
-├── data/
-│   └── sample_generator.py   # Script to generate synthetic sample dataset
 ├── dataset/                  # Dataset layout
 │   ├── text/                 # Raw text files or corpus
 │   ├── images/               # Image samples (.jpg, .png)
